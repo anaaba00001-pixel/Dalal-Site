@@ -15,6 +15,7 @@ import '../../screens/chat/chat_placeholder_screen.dart';
 import '../../screens/favorites/favorites_screen.dart';
 import '../../screens/integrations/integrations_screen.dart';
 import '../../screens/onboarding/onboarding_screen.dart';
+import '../../screens/not_found_screen.dart';
 import '../../screens/admin/admin_spots_screen.dart';
 import '../../screens/admin/admin_users_screen.dart';
 import '../../screens/profile/edit_profile_screen.dart';
@@ -36,6 +37,21 @@ import 'app_routes.dart';
 class AppRouter {
   AppRouter._();
 
+  static String _title(String? route) => switch (route) {
+    AppRoutes.login => 'تسجيل الدخول | دلال',
+    AppRoutes.register => 'إنشاء حساب | دلال',
+    AppRoutes.forgotPassword => 'استعادة كلمة المرور | دلال',
+    AppRoutes.search || AppRoutes.googlePlaces => 'البحث عن أماكن | دلال',
+    AppRoutes.favorites => 'الأماكن المحفوظة | دلال',
+    AppRoutes.createTrip => 'خطط رحلتك | دلال',
+    AppRoutes.aiPlanner => 'مخطط الرحلات الذكي | دلال',
+    AppRoutes.settings => 'الإعدادات | دلال',
+    AppRoutes.profile => 'الملف الشخصي | دلال',
+    AppRoutes.adminDashboard => 'إدارة دلال',
+    AppRoutes.home || AppRoutes.splash || AppRoutes.onboarding => 'دلال | اكتشف حائل وخطط رحلتك',
+    _ => 'الصفحة غير موجودة | دلال',
+  };
+
   static Route<dynamic> onGenerateRoute(RouteSettings settings) {
     final args = settings.arguments;
     final Widget page = switch (settings.name) {
@@ -47,15 +63,15 @@ class AppRouter {
       AppRoutes.home => const HomeShell(),
       AppRoutes.search => const SearchScreen(),
       AppRoutes.googlePlaces => const GooglePlacesScreen(),
-      AppRoutes.spotDetails => SpotDetailsScreen(spot: args as Spot),
+      AppRoutes.spotDetails => args is Spot ? SpotDetailsScreen(spot: args) : NotFoundScreen(path: settings.name),
       AppRoutes.addSpot => const AddSpotScreen(),
-      AppRoutes.editSpot => AddSpotScreen(existing: args as Spot),
+      AppRoutes.editSpot => args is Spot ? AddSpotScreen(existing: args) : NotFoundScreen(path: settings.name),
       AppRoutes.mySpots => const MySpotsScreen(),
-      AppRoutes.addReview => AddReviewScreen(spot: args as Spot),
+      AppRoutes.addReview => args is Spot ? AddReviewScreen(spot: args) : NotFoundScreen(path: settings.name),
       AppRoutes.favorites => const FavoritesScreen(),
-      AppRoutes.tripDetails => TripDetailsScreen(trip: args as Trip),
+      AppRoutes.tripDetails => args is Trip ? TripDetailsScreen(trip: args) : NotFoundScreen(path: settings.name),
       AppRoutes.createTrip => CreateTripScreen(seedSpot: args as Spot?),
-      AppRoutes.itineraryResult => ItineraryResultScreen(trip: args as Trip),
+      AppRoutes.itineraryResult => args is Trip ? ItineraryResultScreen(trip: args) : NotFoundScreen(path: settings.name),
       AppRoutes.adminDashboard => const AdminDashboardScreen(),
       AppRoutes.adminPending => const AdminPendingScreen(),
       AppRoutes.adminReports => const AdminReportsScreen(),
@@ -68,11 +84,15 @@ class AppRouter {
       AppRoutes.settings => const SettingsScreen(),
       AppRoutes.integrations => const IntegrationsScreen(),
       AppRoutes.chat => const ChatPlaceholderScreen(),
-      _ => Scaffold(
-        appBar: AppBar(),
-        body: Center(child: Text('Route not found: ${settings.name}')),
-      ),
+      _ => NotFoundScreen(path: settings.name),
     };
-    return MaterialPageRoute(builder: (_) => page, settings: settings);
+    return MaterialPageRoute(
+      builder: (_) => Title(
+        color: const Color(0xFF502D55),
+        title: _title(settings.name),
+        child: page,
+      ),
+      settings: settings,
+    );
   }
 }

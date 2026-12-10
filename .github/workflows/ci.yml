@@ -35,3 +35,14 @@ jobs:
 
       - name: Run tests
         run: flutter test
+
+      - name: Test API, links, security and SEO
+        run: npm test
+
+      - name: Build production web bundle
+        run: flutter build web --release
+
+      - name: Enforce web asset budgets
+        run: |
+          test "$(stat -c%s build/web/main.dart.js)" -lt 8000000
+          test "$(stat -c%s build/web/og-dalal.jpg)" -lt 300000

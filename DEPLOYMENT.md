@@ -22,6 +22,7 @@
 | `GEMINI_API_KEY` | سر خادمي | مفتاح Gemini |
 | `GOOGLE_PLACES_API_KEY` | سر خادمي | مفتاح Places API (New) |
 | `DALAL_WEB_ORIGINS` | خادم فقط | روابط Preview/Production المفصولة بفواصل عند استخدام نطاقات إضافية |
+| `DALAL_GA_ID` | بناء اختياري | معرّف Google Analytics؛ لا يعمل إلا بعد موافقة المستخدم |
 
 قيّد Firebase Web API key من Google Cloud على واجهات Firebase المطلوبة والنطاقات المصرح بها. لا تضف مفتاح Gemini أو Google Places إلى `.env` أو إلى Flutter.
 
@@ -42,3 +43,11 @@ npm test
 ```
 
 انشر Vercel Preview أولًا، واختبر التسجيل وتحديث الصفحة والرحلات الخاصة ولوحة المدير والبحث وتوليد الخطة، ثم رقِّ النشر إلى Production.
+
+## المراقبة والنسخ الاحتياطي
+
+Vercel enforces HTTPS and automatically provisions TLS certificates after DNS verification. The repository also sends HSTS, CSP, clickjacking, referrer and permissions headers. In **Vercel Firewall → Configure**, add a distributed rate-limit rule for `/api/*` that returns HTTP 429; the in-function limits are defense in depth, not a replacement for the platform WAF.
+
+تُرسل أخطاء Flutter المنقحة إلى `/api/telemetry/error` وتظهر كسجلات JSON في Vercel Logs، مع حد طلبات يمنع الإغراق. اربط Vercel Log Drain أو تنبيهات المشروع بخدمة المراقبة التي تعتمدها للإشعارات الفورية.
+
+يشغّل workflow باسم `firebase-backup.yml` نسخة يومية مشفرة من Realtime Database. قبل تفعيله أضف أسرار GitHub: `GCP_WORKLOAD_IDENTITY_PROVIDER` و`GCP_BACKUP_SERVICE_ACCOUNT` و`FIREBASE_DB_URL` و`BACKUP_ENCRYPTION_PASSWORD`. امنح حساب الخدمة صلاحية قراءة قاعدة البيانات فقط، واحتفظ بكلمة التشفير خارج GitHub أيضًا لاختبار الاستعادة دوريًا.

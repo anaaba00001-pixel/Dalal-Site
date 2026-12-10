@@ -16,6 +16,11 @@ API_BASE_URL=/api
 GOOGLE_PLACES_PROXY_URL=/api
 ENV
 
+ANALYTICS_ID="${DALAL_GA_ID:-}"
+if [ -n "$ANALYTICS_ID" ]; then
+  sed -i "s/__DALAL_GA_ID__/$ANALYTICS_ID/g" web/index.html
+fi
+
 flutter config --enable-web
 flutter pub get
 flutter build web --release --base-href=/

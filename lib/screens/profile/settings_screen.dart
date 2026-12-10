@@ -104,6 +104,20 @@ class SettingsScreen extends StatelessWidget {
               ),
             ListTile(
               contentPadding: EdgeInsets.zero,
+              leading: const _SettingsIcon(Icons.privacy_tip_outlined),
+              title: const Text('سياسة الخصوصية'),
+              trailing: const Icon(Icons.open_in_new_rounded, size: 18),
+              onTap: () => launchUrl(Uri.base.resolve('/privacy.html')),
+            ),
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: const _SettingsIcon(Icons.gavel_outlined),
+              title: const Text('شروط الخدمة'),
+              trailing: const Icon(Icons.open_in_new_rounded, size: 18),
+              onTap: () => launchUrl(Uri.base.resolve('/terms.html')),
+            ),
+            ListTile(
+              contentPadding: EdgeInsets.zero,
               leading: const _SettingsIcon(Icons.info_outline_rounded),
               title: const Text('إسناد نقش جُبّة'),
               subtitle: const Text(

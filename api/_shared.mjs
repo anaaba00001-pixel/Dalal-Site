@@ -4,6 +4,7 @@ export function send(response, status, body, headers = {}) {
   response.statusCode = status;
   response.setHeader('Content-Type', 'application/json; charset=utf-8');
   response.setHeader('Cache-Control', 'no-store');
+  if (status === 429) response.setHeader('Retry-After', '60');
   for (const [key, value] of Object.entries(headers)) response.setHeader(key, value);
   response.end(JSON.stringify(body));
 }

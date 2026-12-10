@@ -50,4 +50,9 @@ app.*.map.json
 # Local environment file (API keys / URLs filled in later). The committed
 # template is .env.example.
 .env
+android/app/google-services.json
+ios/Runner/GoogleService-Info.plist
+*.jks
+*.keystore
+service-account*.json
 .claude/

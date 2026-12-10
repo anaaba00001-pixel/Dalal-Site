@@ -6,7 +6,25 @@
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="دلال، دليلك لاكتشاف أماكن حائل وتخطيط رحلاتك بذكاء.">
-  <meta name="theme-color" content="#134E4A">
+  <meta name="robots" content="index,follow,max-image-preview:large">
+  <meta name="application-name" content="دلال">
+  <link rel="canonical" href="https://dalal-site.vercel.app/">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ar_SA">
+  <meta property="og:site_name" content="دلال">
+  <meta property="og:title" content="دلال | اكتشف حائل وخطط رحلتك بذكاء">
+  <meta property="og:description" content="اكتشف الأماكن المميزة في حائل، احفظ مفضلاتك وابنِ برنامج رحلتك بسهولة.">
+  <meta property="og:url" content="https://dalal-site.vercel.app/">
+  <meta property="og:image" content="https://dalal-site.vercel.app/og-dalal.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="منظر جبلي وتراثي من منطقة حائل وقت الغروب">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="دلال | اكتشف حائل">
+  <meta name="twitter:description" content="أماكن موثوقة وخطط رحلات ذكية في حائل.">
+  <meta name="twitter:image" content="https://dalal-site.vercel.app/og-dalal.jpg">
+  <meta name="dalal-analytics-id" content="__DALAL_GA_ID__">
+  <meta name="theme-color" content="#502D55">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="دلال">
@@ -17,6 +35,32 @@
 </head>
 <body>
   <noscript>يحتاج موقع دلال إلى تفعيل JavaScript.</noscript>
+  <aside id="cookie-consent" role="dialog" aria-modal="true" aria-labelledby="cookie-title" hidden>
+    <div class="cookie-card">
+      <h2 id="cookie-title">خصوصيتك مهمة</h2>
+      <p>نستخدم التخزين الضروري لتشغيل دلال. لن نفعّل التحليلات الاختيارية إلا بعد موافقتك.</p>
+      <div class="cookie-actions">
+        <button id="cookie-accept" type="button">السماح بالتحليلات</button>
+        <button id="cookie-reject" type="button" class="secondary">الضرورية فقط</button>
+      </div>
+      <p class="cookie-links"><a href="/privacy.html">سياسة الخصوصية</a> · <a href="/terms.html">شروط الخدمة</a></p>
+    </div>
+  </aside>
+  <style>
+    #cookie-consent{position:fixed;inset:auto 16px 16px;z-index:99999;display:flex;justify-content:center;font-family:Arial,sans-serif;direction:rtl}
+    #cookie-consent[hidden]{display:none}.cookie-card{max-width:720px;background:#f8f4e9;color:#27192d;padding:20px;border:1px solid #935073;border-radius:18px;box-shadow:0 12px 40px #20142440}
+    .cookie-card h2{margin:0 0 8px;font-size:20px}.cookie-card p{font-size:16px;line-height:1.6;margin:8px 0}.cookie-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+    .cookie-actions button{min-height:44px;border:0;border-radius:12px;padding:10px 16px;background:#502d55;color:#fff;font-weight:700;cursor:pointer}.cookie-actions .secondary{background:#f6dbc0;color:#27192d}.cookie-links a{color:#743a59}
+  </style>
+  <script>
+    (() => {
+      const key='dalal_cookie_consent'; const box=document.getElementById('cookie-consent');
+      const loadAnalytics=()=>{const id=document.querySelector('meta[name="dalal-analytics-id"]')?.content;if(!id||id.startsWith('__'))return;const s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id='+encodeURIComponent(id);document.head.appendChild(s);window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};gtag('js',new Date());gtag('config',id,{anonymize_ip:true,allow_google_signals:false});};
+      const saved=localStorage.getItem(key); if(saved==='accepted')loadAnalytics(); else if(!saved)box.hidden=false;
+      document.getElementById('cookie-accept').onclick=()=>{localStorage.setItem(key,'accepted');box.hidden=true;loadAnalytics()};
+      document.getElementById('cookie-reject').onclick=()=>{localStorage.setItem(key,'necessary');box.hidden=true};
+    })();
+  </script>
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>

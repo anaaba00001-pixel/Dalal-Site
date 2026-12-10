@@ -22,6 +22,7 @@ class _AddReviewScreenState extends State<AddReviewScreen> {
   double _rating = 0;
   final _comment = TextEditingController();
   List<String> _photos = [];
+  final _openedAt = DateTime.now();
 
   @override
   void dispose() {
@@ -34,11 +35,16 @@ class _AddReviewScreenState extends State<AddReviewScreen> {
       AppSnackbar.error(context, 'Tap the stars to rate this spot.');
       return;
     }
-    if (_comment.text.trim().isEmpty) {
-      AppSnackbar.error(context, 'Add a few words about your visit.');
+    final comment = _comment.text.trim();
+    if (comment.length < 3 || comment.length > 1000) {
+      AppSnackbar.error(context, 'اكتب مراجعة من 3 إلى 1000 حرف.');
       return;
     }
-    Navigator.pop(context, (_rating, _comment.text.trim(), _photos));
+    if (DateTime.now().difference(_openedAt) < const Duration(seconds: 2)) {
+      AppSnackbar.error(context, 'تم الإرسال بسرعة غير معتادة. حاول مجددًا.');
+      return;
+    }
+    Navigator.pop(context, (_rating, comment, _photos));
   }
 
   @override
@@ -78,6 +84,7 @@ class _AddReviewScreenState extends State<AddReviewScreen> {
               label: 'Your review',
               hint: 'What made this place special?',
               maxLines: 5,
+              maxLength: 1000,
             ),
             const SizedBox(height: AppSpacing.lg),
             Text('Add photos (optional)', style: text.labelLarge),

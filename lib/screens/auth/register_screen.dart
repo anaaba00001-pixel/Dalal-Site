@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/routes/app_routes.dart';
 import '../../core/theme/app_spacing.dart';
@@ -23,6 +24,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
   final _email = TextEditingController();
   final _password = TextEditingController();
   final _confirm = TextEditingController();
+  final _website = TextEditingController();
+  final _openedAt = DateTime.now();
+  bool _acceptedTerms = false;
 
   @override
   void dispose() {
@@ -30,11 +34,21 @@ class _RegisterScreenState extends State<RegisterScreen> {
     _email.dispose();
     _password.dispose();
     _confirm.dispose();
+    _website.dispose();
     super.dispose();
   }
 
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
+    if (_website.text.isNotEmpty ||
+        DateTime.now().difference(_openedAt) < const Duration(seconds: 2)) {
+      AppSnackbar.error(context, 'تعذر التحقق من الطلب. حاول مرة أخرى.');
+      return;
+    }
+    if (!_acceptedTerms) {
+      AppSnackbar.error(context, 'يجب الموافقة على شروط الخدمة وسياسة الخصوصية.');
+      return;
+    }
     FocusScope.of(context).unfocus();
     final auth = context.read<AuthProvider>();
     final ok = await auth.register(
@@ -93,6 +107,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     prefixIcon: Icons.person_outline_rounded,
                     textInputAction: TextInputAction.next,
                     validator: Validators.name,
+                    maxLength: 80,
                   ),
                   const SizedBox(height: AppSpacing.lg),
                   AppTextField(
@@ -103,15 +118,17 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     keyboardType: TextInputType.emailAddress,
                     textInputAction: TextInputAction.next,
                     validator: Validators.email,
+                    maxLength: 254,
                   ),
                   const SizedBox(height: AppSpacing.lg),
                   AppTextField(
                     controller: _password,
                     label: 'Password',
-                    hint: 'At least 6 characters',
+                    hint: '8+ characters with upper, lower and number',
                     prefixIcon: Icons.lock_outline_rounded,
                     obscure: true,
                     validator: Validators.password,
+                    maxLength: 128,
                   ),
                   const SizedBox(height: AppSpacing.lg),
                   AppTextField(
@@ -121,6 +138,30 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     obscure: true,
                     validator: (v) =>
                         Validators.confirmPassword(v, _password.text),
+                    maxLength: 128,
+                  ),
+                  Offstage(
+                    offstage: true,
+                    child: TextFormField(
+                      controller: _website,
+                      autofillHints: const [],
+                      keyboardType: TextInputType.url,
+                    ),
+                  ),
+                  CheckboxListTile(
+                    contentPadding: EdgeInsets.zero,
+                    controlAffinity: ListTileControlAffinity.leading,
+                    value: _acceptedTerms,
+                    onChanged: (value) => setState(() => _acceptedTerms = value ?? false),
+                    title: Wrap(
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        const Text('أوافق على '),
+                        TextButton(onPressed: () => launchUrl(Uri.base.resolve('/terms.html')), child: const Text('شروط الخدمة')),
+                        const Text(' و'),
+                        TextButton(onPressed: () => launchUrl(Uri.base.resolve('/privacy.html')), child: const Text('سياسة الخصوصية')),
+                      ],
+                    ),
                   ),
                   const SizedBox(height: AppSpacing.xl),
                   Consumer<AuthProvider>(

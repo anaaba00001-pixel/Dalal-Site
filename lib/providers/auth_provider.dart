@@ -10,6 +10,8 @@ class AuthProvider extends ChangeNotifier {
   AppUser? _user;
   bool _busy = false;
   String? _error;
+  int _failures = 0;
+  DateTime? _nextAttempt;
 
   AppUser? get user => _user;
   bool get isLoggedIn => _user != null;
@@ -31,13 +33,23 @@ class AuthProvider extends ChangeNotifier {
   }) => _run(() => services.auth.register(name, email, password, role: role));
 
   Future<bool> _run(Future<AppUser> Function() action) async {
+    final waitUntil = _nextAttempt;
+    if (waitUntil != null && waitUntil.isAfter(DateTime.now())) {
+      _error = 'محاولات كثيرة. انتظر قليلًا ثم حاول مجددًا.';
+      notifyListeners();
+      return false;
+    }
     _setBusy(true);
     _error = null;
     try {
       _user = await action();
+      _failures = 0;
+      _nextAttempt = null;
       _setBusy(false);
       return true;
     } catch (e) {
+      _failures = _failures >= 6 ? 6 : _failures + 1;
+      _nextAttempt = DateTime.now().add(Duration(seconds: 1 << _failures));
       _error = friendlyError(e);
       _setBusy(false);
       return false;
@@ -45,10 +57,17 @@ class AuthProvider extends ChangeNotifier {
   }
 
   Future<bool> sendPasswordReset(String email) async {
+    final waitUntil = _nextAttempt;
+    if (waitUntil != null && waitUntil.isAfter(DateTime.now())) {
+      _error = 'انتظر قليلًا قبل إرسال طلب جديد.';
+      notifyListeners();
+      return false;
+    }
     _setBusy(true);
     _error = null;
     try {
       await services.auth.sendPasswordReset(email);
+      _nextAttempt = DateTime.now().add(const Duration(seconds: 60));
       _setBusy(false);
       return true;
     } catch (e) {

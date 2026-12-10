@@ -4,6 +4,7 @@ import 'package:hijri/hijri_calendar.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:provider/provider.dart';
+import 'dart:ui';
 
 import 'app.dart';
 import 'providers/admin_provider.dart';
@@ -17,6 +18,7 @@ import 'providers/spots_provider.dart';
 import 'providers/theme_provider.dart';
 import 'providers/trips_provider.dart';
 import 'services/service_locator.dart';
+import 'services/telemetry/error_reporter.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -27,6 +29,16 @@ Future<void> main() async {
   } catch (_) {
     /* no .env present — that's fine */
   }
+
+  final defaultErrorHandler = FlutterError.onError;
+  FlutterError.onError = (details) {
+    defaultErrorHandler?.call(details);
+    ErrorReporter.captureFlutter(details);
+  };
+  PlatformDispatcher.instance.onError = (error, stack) {
+    ErrorReporter.capture(error, stack, source: 'platform');
+    return false;
+  };
 
   await initializeDateFormatting('ar');
   HijriCalendar.setLocal('ar');

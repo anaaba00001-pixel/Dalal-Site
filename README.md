@@ -8,7 +8,7 @@ A community travel-discovery app built with Flutter. Travellers share the places
 love; everyone else explores them on a map, saves and reviews them, plans trips — and
 lets AI turn those real, community-approved spots into a day-by-day itinerary.
 
-[![CI](https://github.com/RamezMilad-1/spot_wise/actions/workflows/ci.yml/badge.svg)](https://github.com/RamezMilad-1/spot_wise/actions/workflows/ci.yml)
+[![CI](https://github.com/anaaba00001-pixel/Dalal-Site/actions/workflows/ci.yml/badge.svg)](https://github.com/anaaba00001-pixel/Dalal-Site/actions/workflows/ci.yml)
 [![Flutter](https://img.shields.io/badge/Flutter-3.41-02569B?logo=flutter&logoColor=white)](https://flutter.dev)
 [![License: MIT](https://img.shields.io/badge/License-MIT-2B9D6E.svg)](LICENSE)
 [![Platforms](https://img.shields.io/badge/platforms-Android%20·%20Web%20·%20iOS-15171A)](#-platforms)
@@ -122,8 +122,8 @@ Each integration has a *local* and a *remote* implementation, picked automatical
 
 ```bash
 # 1. Clone
-git clone https://github.com/RamezMilad-1/spot_wise.git
-cd spot_wise
+git clone https://github.com/anaaba00001-pixel/Dalal-Site.git
+cd Dalal-Site
 
 # 2. Create your env file (required — even if left blank)
 cp .env.example .env

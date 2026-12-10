@@ -15,6 +15,7 @@ class NetworkPhoto extends StatelessWidget {
   final double? height;
   final BoxFit fit;
   final BorderRadius? radius;
+  final String semanticLabel;
 
   const NetworkPhoto(
     this.url, {
@@ -23,6 +24,7 @@ class NetworkPhoto extends StatelessWidget {
     this.height,
     this.fit = BoxFit.cover,
     this.radius,
+    this.semanticLabel = 'صورة مكان سياحي',
   });
 
   @override
@@ -46,9 +48,10 @@ class NetworkPhoto extends StatelessWidget {
     }
 
     final sized = SizedBox(width: width, height: height, child: child);
-    return radius != null
+    final result = radius != null
         ? ClipRRect(borderRadius: radius!, child: sized)
         : sized;
+    return Semantics(image: true, label: semanticLabel, child: result);
   }
 
   Widget _memory(BuildContext context, String dataUri) {

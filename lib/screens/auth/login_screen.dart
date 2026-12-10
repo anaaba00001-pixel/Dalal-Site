@@ -83,6 +83,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         keyboardType: TextInputType.emailAddress,
                         textInputAction: TextInputAction.next,
                         validator: Validators.email,
+                        maxLength: 254,
                       ),
                       const SizedBox(height: AppSpacing.lg),
                       AppTextField(
@@ -93,6 +94,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         obscure: true,
                         textInputAction: TextInputAction.done,
                         validator: (v) => Validators.required(v, 'Password'),
+                        maxLength: 128,
                       ),
                       Align(
                         alignment: Alignment.centerRight,

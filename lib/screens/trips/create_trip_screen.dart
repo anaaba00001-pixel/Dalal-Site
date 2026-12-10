@@ -47,7 +47,7 @@ class _CreateTripScreenState extends State<CreateTripScreen> {
   }
 
   Future<void> _create() async {
-    if (_destination.text.trim().isEmpty) {
+    if (_destination.text.trim().isEmpty || _destination.text.trim().length > 120) {
       AppSnackbar.error(context, 'Where are you headed?');
       return;
     }
@@ -125,6 +125,7 @@ class _CreateTripScreenState extends State<CreateTripScreen> {
             label: 'Destination',
             hint: 'e.g. Cairo',
             prefixIcon: Icons.place_outlined,
+            maxLength: 120,
           ),
           const SizedBox(height: AppSpacing.lg),
           Text('Start date', style: text.labelLarge),

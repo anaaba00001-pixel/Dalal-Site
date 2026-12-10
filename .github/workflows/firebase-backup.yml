@@ -1,0 +1,44 @@
+name: Encrypted Firebase backup
+
+on:
+  schedule:
+    - cron: "17 1 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Authenticate to Google Cloud
+        id: auth
+        uses: google-github-actions/auth@v2
+        with:
+          token_format: access_token
+          workload_identity_provider: ${{ secrets.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ secrets.GCP_BACKUP_SERVICE_ACCOUNT }}
+      - name: Export and encrypt Realtime Database
+        env:
+          DATABASE_URL: ${{ secrets.FIREBASE_DB_URL }}
+          ACCESS_TOKEN: ${{ steps.auth.outputs.access_token }}
+          BACKUP_PASSWORD: ${{ secrets.BACKUP_ENCRYPTION_PASSWORD }}
+        run: |
+          test -n "$DATABASE_URL" && test -n "$ACCESS_TOKEN" && test -n "$BACKUP_PASSWORD"
+          curl --fail --silent --show-error --retry 3 \
+            -H "Authorization: Bearer $ACCESS_TOKEN" \
+            "$DATABASE_URL/.json?format=export" -o firebase-backup.json
+          openssl enc -aes-256-cbc -salt -pbkdf2 -iter 200000 \
+            -in firebase-backup.json -out "firebase-$(date -u +%F).json.enc" \
+            -pass env:BACKUP_PASSWORD
+          rm firebase-backup.json
+      - name: Store encrypted backup
+        uses: actions/upload-artifact@v4
+        with:
+          name: firebase-backup-${{ github.run_id }}
+          path: firebase-*.json.enc
+          retention-days: 30
+          if-no-files-found: error

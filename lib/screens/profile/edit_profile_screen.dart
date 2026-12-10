@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/theme/app_spacing.dart';
+import '../../core/utils/validators.dart';
 import '../../providers/ai_planner_provider.dart';
 import '../../providers/auth_provider.dart';
 import '../../services/service_locator.dart';
@@ -49,6 +50,11 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   }
 
   Future<void> _save() async {
+    final nameError = Validators.name(_name.text);
+    if (nameError != null || _homeCity.text.trim().length > 80) {
+      AppSnackbar.error(context, nameError ?? 'Home city is too long.');
+      return;
+    }
     setState(() => _saving = true);
     final ok = await context.read<AuthProvider>().updateProfile(
       name: _name.text.trim(),
@@ -108,12 +114,15 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
             controller: _name,
             label: 'Name',
             prefixIcon: Icons.person_outline_rounded,
+            validator: Validators.name,
+            maxLength: 80,
           ),
           const SizedBox(height: AppSpacing.lg),
           AppTextField(
             controller: _homeCity,
             label: 'Home city',
             prefixIcon: Icons.home_outlined,
+            maxLength: 80,
           ),
           const SizedBox(height: AppSpacing.lg),
           Text('Interests', style: text.labelLarge),

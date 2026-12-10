@@ -72,6 +72,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                     prefixIcon: Icons.mail_outline_rounded,
                     keyboardType: TextInputType.emailAddress,
                     validator: Validators.email,
+                    maxLength: 254,
                   ),
                   const SizedBox(height: AppSpacing.xl),
                   Consumer<AuthProvider>(
