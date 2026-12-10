@@ -1,0 +1,50 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "users": {
+      ".read": "auth != null && root.child('users').child(auth.uid).child('role').val() === 'admin'",
+      "$uid": {
+        ".read": "auth != null && (auth.uid === $uid || root.child('users').child(auth.uid).child('role').val() === 'admin')",
+        ".write": "auth != null && (root.child('users').child(auth.uid).child('role').val() === 'admin' || (auth.uid === $uid && ((!data.exists() && newData.child('role').val() === 'user') || newData.child('role').val() === data.child('role').val())))",
+        ".validate": "newData.hasChildren(['name', 'role', 'createdAt']) && (newData.child('role').val() === 'user' || newData.child('role').val() === 'admin')"
+      }
+    },
+    "spots": {
+      ".indexOn": ["status", "submittedBy"],
+      ".read": "auth != null || (query.orderByChild === 'status' && query.equalTo === 'approved')",
+      "$spotId": {
+        ".write": "auth != null && (root.child('users').child(auth.uid).child('role').val() === 'admin' || (!data.exists() && newData.child('submittedBy').val() === auth.uid && newData.child('status').val() === 'pending') || (data.child('submittedBy').val() === auth.uid && data.child('status').val() === 'pending' && newData.child('submittedBy').val() === auth.uid && newData.child('status').val() === 'pending'))"
+      }
+    },
+    "reviews": {
+      ".indexOn": ["spotId", "userId"],
+      ".read": "query.orderByChild === 'spotId' && query.equalTo != null",
+      "$reviewId": {
+        ".write": "auth != null && ((!data.exists() && newData.child('userId').val() === auth.uid) || data.child('userId').val() === auth.uid || root.child('users').child(auth.uid).child('role').val() === 'admin')"
+      }
+    },
+    "trips": {
+      ".indexOn": ["userId"],
+      ".read": "auth != null && query.orderByChild === 'userId' && query.equalTo === auth.uid",
+      "$tripId": {
+        ".read": "auth != null && data.child('userId').val() === auth.uid",
+        ".write": "auth != null && ((!data.exists() && newData.child('userId').val() === auth.uid) || data.child('userId').val() === auth.uid && newData.child('userId').val() === auth.uid)"
+      }
+    },
+    "notifications": {
+      ".indexOn": ["userId"],
+      ".read": "auth != null && query.orderByChild === 'userId' && query.equalTo === auth.uid",
+      "$notificationId": {
+        ".read": "auth != null && data.child('userId').val() === auth.uid",
+        ".write": "auth != null && (root.child('users').child(auth.uid).child('role').val() === 'admin' || ((!data.exists() && newData.child('userId').val() === auth.uid) || data.child('userId').val() === auth.uid && newData.child('userId').val() === auth.uid))"
+      }
+    },
+    "reports": {
+      ".read": "auth != null && root.child('users').child(auth.uid).child('role').val() === 'admin'",
+      "$reportId": {
+        ".write": "auth != null && (root.child('users').child(auth.uid).child('role').val() === 'admin' || (!data.exists() && newData.child('userId').val() === auth.uid))"
+      }
+    }
+  }
+}
